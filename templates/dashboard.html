@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}仪表板 - 学生会人员变动系统{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <h2>系统概览</h2>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-info">
+                <h3>{{ stats.total_members }}</h3>
+                <p>总成员数</p>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">🏢</div>
+            <div class="stat-info">
+                <h3>{{ stats.total_departments }}</h3>
+                <p>部门数量</p>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">💼</div>
+            <div class="stat-info">
+                <h3>{{ stats.total_positions }}</h3>
+                <p>职位数量</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="dashboard-content">
+        <div class="dashboard-section">
+            <h3>部门成员分布</h3>
+            <div class="department-stats">
+                {% for dept_stat in stats.department_stats %}
+                <div class="dept-stat-item">
+                    <span class="dept-name">{{ dept_stat.name }}</span>
+                    <span class="dept-count">{{ dept_stat.count }}人</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="dashboard-section">
+            <h3>最近变动记录</h3>
+            <div class="recent-records">
+                {% for record in stats.recent_records %}
+                <div class="record-item">
+                    <span class="record-type">{{ record.change_type }}</span>
+                    <span class="record-member">{{ record.member.name if record.member else '未知' }}</span>
+                    <span class="record-date">{{ record.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}变动记录 - 学生会人员变动系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>人员变动记录</h2>
+    <div class="header-actions">
+        <button class="btn btn-secondary" onclick="exportRecords()">导出记录</button>
+    </div>
+</div>
+
+<div class="table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>成员</th>
+                <th>变动类型</th>
+                <th>原部门</th>
+                <th>新部门</th>
+                <th>原职位</th>
+                <th>新职位</th>
+                <th>原因</th>
+                <th>变动日期</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for record in records %}
+            <tr>
+                <td>{{ record.id }}</td>
+                <td>{{ record.member.name if record.member else '未知' }}</td>
+                <td>
+                    <span class="badge {{ 'badge-join' if record.change_type == '入职' else 'badge-transfer' if record.change_type == '调岗' else 'badge-leave' }}">
+                        {{ record.change_type }}
+                    </span>
+                </td>
+                <td>{{ record.old_department.name if record.old_department else '-' }}</td>
+                <td>{{ record.new_department.name if record.new_department else '-' }}</td>
+                <td>{{ record.old_position.title if record.old_position else '-' }}</td>
+                <td>{{ record.new_position.title if record.new_position else '-' }}</td>
+                <td>{{ record.reason or '-' }}</td>
+                <td>{{ record.change_date.strftime('%Y-%m-%d %H:%M') if record.change_date else '-' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% block scripts %}
+<script>
+function exportRecords() {
+    fetch('/api/export/records')
+        .then(response => response.json())
+        .then(data => {
+            const worksheet = XLSX.utils.json_to_sheet(data);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, '变动记录');
+            XLSX.writeFile(workbook, '变动记录.xlsx');
+        })
+        .catch(error => {
+            alert('导出失败，请确保已安装xlsx库');
+        });
+}
+</script>
+{% endblock %}
+{% endblock %}

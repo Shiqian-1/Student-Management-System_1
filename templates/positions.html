@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}职位管理 - 学生会人员变动系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>职位管理</h2>
+    <button class="btn btn-primary" onclick="showAddModal()">添加职位</button>
+</div>
+
+<div class="table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>职位名称</th>
+                <th>描述</th>
+                <th>成员数量</th>
+                <th>创建时间</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for position in positions %}
+            <tr>
+                <td>{{ position.id }}</td>
+                <td>{{ position.title }}</td>
+                <td>{{ position.description or '-' }}</td>
+                <td>{{ position.members|length }}</td>
+                <td>{{ position.created_at.strftime('%Y-%m-%d') }}</td>
+                <td>
+                    <button class="btn btn-sm btn-edit" onclick="showEditModal({{ position.id }}, '{{ position.title }}', '{{ position.description or '' }}')">编辑</button>
+                    <button class="btn btn-sm btn-delete" onclick="deletePosition({{ position.id }})">删除</button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div id="addModal" class="modal">
+    <div class="modal-content">
+        <h3>添加职位</h3>
+        <form method="POST" action="{{ url_for('positions') }}">
+            <div class="form-group">
+                <label for="title">职位名称 *</label>
+                <input type="text" id="title" name="title" required>
+            </div>
+            <div class="form-group">
+                <label for="description">描述</label>
+                <textarea id="description" name="description" rows="3"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('addModal')">取消</button>
+                <button type="submit" class="btn btn-primary">添加</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <h3>编辑职位</h3>
+        <form method="POST" action="">
+            <input type="hidden" id="edit-id" name="id">
+            <div class="form-group">
+                <label for="edit-title">职位名称 *</label>
+                <input type="text" id="edit-title" name="title" required>
+            </div>
+            <div class="form-group">
+                <label for="edit-description">描述</label>
+                <textarea id="edit-description" name="description" rows="3"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('editModal')">取消</button>
+                <button type="submit" class="btn btn-primary">保存</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+function showAddModal() {
+    document.getElementById('addModal').style.display = 'block';
+}
+
+function showEditModal(id, title, description) {
+    document.getElementById('edit-id').value = id;
+    document.getElementById('edit-title').value = title;
+    document.getElementById('edit-description').value = description;
+    document.getElementById('editModal').querySelector('form').action = '/positions/' + id + '/edit';
+    document.getElementById('editModal').style.display = 'block';
+}
+
+function deletePosition(id) {
+    if (confirm('确定要删除这个职位吗？')) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/positions/' + id + '/delete';
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+</script>
+{% endblock %}
+{% endblock %}

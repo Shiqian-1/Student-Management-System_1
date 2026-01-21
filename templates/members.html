@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}成员管理 - 学生会人员变动系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>成员管理</h2>
+    <button class="btn btn-primary" onclick="showAddModal()">添加成员</button>
+</div>
+
+<div class="filter-bar">
+    <form method="GET" action="{{ url_for('members') }}" class="filter-form">
+        <input type="text" name="search" placeholder="搜索姓名或学号" value="{{ search }}">
+        <select name="department">
+            <option value="">所有部门</option>
+            {% for dept in departments %}
+            <option value="{{ dept.id }}" {% if department_filter == dept.id|string %}selected{% endif %}>{{ dept.name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-secondary">搜索</button>
+        <a href="{{ url_for('members') }}" class="btn btn-secondary">重置</a>
+    </form>
+</div>
+
+<div class="table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>姓名</th>
+                <th>学号</th>
+                <th>部门</th>
+                <th>职位</th>
+                <th>电话</th>
+                <th>邮箱</th>
+                <th>加入日期</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for member in members %}
+            <tr>
+                <td>{{ member.name }}</td>
+                <td>{{ member.student_id }}</td>
+                <td>{{ member.department.name if member.department else '-' }}</td>
+                <td>{{ member.position.title if member.position else '-' }}</td>
+                <td>{{ member.phone or '-' }}</td>
+                <td>{{ member.email or '-' }}</td>
+                <td>{{ member.join_date.strftime('%Y-%m-%d') if member.join_date else '-' }}</td>
+                <td>
+                    <button class="btn btn-sm btn-edit" onclick="showEditModal({{ member.id }}, '{{ member.name }}', '{{ member.student_id }}', {{ member.department_id }}, {{ member.position_id }}, '{{ member.phone or '' }}', '{{ member.email or '' }}')">编辑</button>
+                    <button class="btn btn-sm btn-delete" onclick="deleteMember({{ member.id }})">离职</button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div id="addModal" class="modal">
+    <div class="modal-content">
+        <h3>添加成员</h3>
+        <form method="POST" action="{{ url_for('members') }}">
+            <div class="form-group">
+                <label for="name">姓名 *</label>
+                <input type="text" id="name" name="name" required>
+            </div>
+            <div class="form-group">
+                <label for="student_id">学号 *</label>
+                <input type="text" id="student_id" name="student_id" required>
+            </div>
+            <div class="form-group">
+                <label for="department_id">部门 *</label>
+                <select id="department_id" name="department_id" required>
+                    <option value="">选择部门</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept.id }}">{{ dept.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="position_id">职位 *</label>
+                <select id="position_id" name="position_id" required>
+                    <option value="">选择职位</option>
+                    {% for pos in positions %}
+                    <option value="{{ pos.id }}">{{ pos.title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="phone">电话</label>
+                <input type="text" id="phone" name="phone">
+            </div>
+            <div class="form-group">
+                <label for="email">邮箱</label>
+                <input type="email" id="email" name="email">
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('addModal')">取消</button>
+                <button type="submit" class="btn btn-primary">添加</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <h3>编辑成员</h3>
+        <form method="POST" action="">
+            <input type="hidden" id="edit-id" name="id">
+            <div class="form-group">
+                <label for="edit-name">姓名 *</label>
+                <input type="text" id="edit-name" name="name" required>
+            </div>
+            <div class="form-group">
+                <label for="edit-department_id">部门 *</label>
+                <select id="edit-department_id" name="department_id" required>
+                    <option value="">选择部门</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept.id }}">{{ dept.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="edit-position_id">职位 *</label>
+                <select id="edit-position_id" name="position_id" required>
+                    <option value="">选择职位</option>
+                    {% for pos in positions %}
+                    <option value="{{ pos.id }}">{{ pos.title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="edit-phone">电话</label>
+                <input type="text" id="edit-phone" name="phone">
+            </div>
+            <div class="form-group">
+                <label for="edit-email">邮箱</label>
+                <input type="email" id="edit-email" name="email">
+            </div>
+            <div class="form-group">
+                <label for="edit-reason">变动原因</label>
+                <textarea id="edit-reason" name="reason" rows="2"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('editModal')">取消</button>
+                <button type="submit" class="btn btn-primary">保存</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+function showAddModal() {
+    document.getElementById('addModal').style.display = 'block';
+}
+
+function showEditModal(id, name, studentId, deptId, posId, phone, email) {
+    document.getElementById('edit-id').value = id;
+    document.getElementById('edit-name').value = name;
+    document.getElementById('edit-department_id').value = deptId;
+    document.getElementById('edit-position_id').value = posId;
+    document.getElementById('edit-phone').value = phone;
+    document.getElementById('edit-email').value = email;
+    document.getElementById('editModal').querySelector('form').action = '/members/' + id + '/edit';
+    document.getElementById('editModal').style.display = 'block';
+}
+
+function deleteMember(id) {
+    if (confirm('确定要将此成员标记为离职吗？')) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/members/' + id + '/delete';
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+</script>
+{% endblock %}
+{% endblock %}
